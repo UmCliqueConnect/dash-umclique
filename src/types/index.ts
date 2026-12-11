@@ -120,21 +120,27 @@ export interface QueueFilters {
   status: BoardStatus | 'all';
 }
 
-export interface Webhook {
-  id: string;
-  name: string;
-  url: string;
-  events: TicketEventType[];
-  active: boolean;
-  createdAt: string;
+/** Filtro do webhook split (espelha server/webhook/filter.ts). */
+export interface WebhookFilter {
+  enabled: boolean;
+  channels: { mode: 'all' | 'selected'; ids: string[] };
+  events: { 'message.received': boolean; 'message.sent': boolean };
+  ignoreGroups: boolean;
+  messageTypes: string[];
+  ignoredPhones: string[];
+  keepPreview: boolean;
+  previewMaxChars: number;
 }
 
-export interface ApiKey {
-  id: string;
-  name: string;
-  /** Prefixo visível; o segredo completo só aparece na criação. */
-  prefix: string;
-  createdAt: string;
+export interface WebhookRecentEntry {
+  at: string;
+  provider: string;
+  event: string;
+  channelId: string | null;
+  phone: string;
+  messageType: string;
+  accepted: boolean;
+  reason: string | null;
 }
 
 export interface PairedDevice {

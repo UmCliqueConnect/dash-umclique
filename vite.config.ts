@@ -9,6 +9,11 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, 'src') },
   },
-  server: { host: true, port: 5173 },
+  server: {
+    host: true,
+    port: 5173,
+    // Em desenvolvimento, /api vai para o servidor do painel (npm run dev:server).
+    proxy: { '/api': { target: 'http://localhost:8787', changeOrigin: true } },
+  },
   test: { environment: 'node' },
 });

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ApiKey, BusinessHoursMode, DaySchedule, QueueFilters, Thresholds, Webhook } from '@/types';
+import type { BusinessHoursMode, DaySchedule, QueueFilters, Thresholds } from '@/types';
 
 export interface SettingsState {
   theme: 'dark' | 'light';
@@ -14,8 +14,6 @@ export interface SettingsState {
   schedule: DaySchedule[];
   businessHoursMode: BusinessHoursMode;
   soundEnabled: boolean;
-  webhooks: Webhook[];
-  apiKeys: ApiKey[];
   set: (patch: Partial<Omit<SettingsState, 'set' | 'reset'>>) => void;
   reset: () => void;
 }
@@ -38,8 +36,6 @@ export const DEFAULT_SETTINGS = {
   ],
   businessHoursMode: 'count' as BusinessHoursMode,
   soundEnabled: true,
-  webhooks: [] as Webhook[],
-  apiKeys: [] as ApiKey[],
 };
 
 export const useSettings = create<SettingsState>()(
@@ -47,7 +43,7 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       ...DEFAULT_SETTINGS,
       set: (patch) => set(patch),
-      reset: () => set({ ...DEFAULT_SETTINGS, webhooks: [], apiKeys: [] }),
+      reset: () => set({ ...DEFAULT_SETTINGS }),
     }),
     { name: 'umclique:settings', version: 1 },
   ),

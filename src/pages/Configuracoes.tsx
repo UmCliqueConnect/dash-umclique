@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bell, Monitor, ListOrdered, Plug, Tv, Volume2 } from 'lucide-react';
 import { Topbar } from '@/components/layout/Topbar';
 import { Section, Row } from '@/components/settings/Section';
-import { IntegrationsSettings } from '@/components/settings/IntegrationsSettings';
+import { WebhookSettings } from '@/components/settings/WebhookSettings';
 import { DevicesSettings } from '@/components/settings/DevicesSettings';
 import { Toggle } from '@/components/ui/Toggle';
 import { Select } from '@/components/ui/Select';
@@ -115,8 +115,8 @@ export default function Configuracoes() {
           </Row>
         </Section>
 
-        <Section id="integracoes" icon={Plug} title="Integrações" description="Webhooks e chaves de API usados para receber os eventos de atendimento.">
-          <IntegrationsSettings />
+        <Section id="integracoes" icon={Plug} title="Integrações" description="Webhook que recebe os dados da umClique (split) e filtro do que entra no painel.">
+          <WebhookSettings />
         </Section>
 
         <Section id="dispositivos" icon={Tv} title="Dispositivos" description="TVs pareadas com acesso só de leitura à Fila TV.">

@@ -3,5 +3,7 @@ dist
 *.local
 .env
 .env.*
+server-data
 !.env.example
+!.env.server.example
 *.tsbuildinfo

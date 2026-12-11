@@ -28,6 +28,40 @@ Para testar a queda de conexão, use “Offline” nas ferramentas do navegador.
 | `/tv` | Quiosque da TV pareada: só leitura, só a fila, sem menu |
 | `/parear` | Aprovação da TV no celular, com o login da equipe |
 
+## Servidor do painel e webhook da umClique
+
+O servidor (`server/`) recebe o **webhook split** da umClique, aplica o filtro e guarda o login da equipe.
+Nenhuma chave ou senha vai para o navegador.
+
+```bash
+cp .env.server.example .env.server   # preencha PUBLIC_URL, WEBHOOK_SPLIT_TOKEN, PANEL_USERNAME, PANEL_PASSWORD
+npm run dev:server                   # http://localhost:8787 (o Vite repassa /api para ele)
+```
+
+Para usar o servidor no painel, troque `VITE_REALTIME_PROVIDER=mock` no `.env`.
+
+**Cadastro na umClique:** um split por canal de suporte.
+
+```bash
+curl -X POST https://api.umcliquedigital.com/functions/v1/public-create-webhook-split \
+  -H "X-API-Key: umk_..." -H "Content-Type: application/json" \
+  -d '{ "channel_id": "<id>", "target_url": "<PUBLIC_URL>/webhooks/split?channel_id=<id>",
+        "name": "Central de Atendimento",
+        "custom_headers": { "Authorization": "Bearer <WEBHOOK_SPLIT_TOKEN>" } }'
+```
+
+**O que o endpoint faz** (`POST /webhooks/split`):
+
+- recusa com 401 sem o token certo (comparação em tempo constante);
+- lê o formato da Meta (`messages[]` = cliente escreveu, `statuses[]` com `sent` = equipe respondeu) e da Uazapi (`fromMe`);
+- aplica o filtro configurado em **Configurações › Integrações**: canais, eventos, grupos, tipos de mensagem,
+  telefones ignorados e prévia do texto;
+- descarta duplicados;
+- responde sempre 200 a payload válido, para o split não se desligar;
+- nunca grava o corpo em log.
+
+A tela mostra os últimos 100 eventos só com metadados (telefone mascarado) e se cada um foi aceito ou descartado, com o motivo.
+
 ## Acesso
 
 Login único da equipe: **um usuário e uma senha compartilhados** para entrar no painel. O backend valida as

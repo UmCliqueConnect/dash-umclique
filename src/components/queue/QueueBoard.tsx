@@ -1,0 +1,150 @@
+import { useEffect, useMemo, useState } from 'react';
+import { format } from 'date-fns';
+import { AnimatePresence, motion } from 'framer-motion';
+import { PanelLeftOpen } from 'lucide-react';
+import { Logo } from '@/components/layout/Logo';
+import { ConnectionBadge } from '@/components/layout/ConnectionBadge';
+import { Select } from '@/components/ui/Select';
+import { useTickets } from '@/stores/ticketsStore';
+import { useSettings } from '@/stores/settingsStore';
+import { useUi } from '@/stores/uiStore';
+import { useServerNow } from '@/hooks/useServerNow';
+import { useWaitCalculator } from '@/hooks/useWait';
+import { useIdle } from '@/hooks/useIdle';
+import { useWakeLock } from '@/hooks/useWakeLock';
+import { FullscreenButton } from '@/components/layout/FullscreenButton';
+import { useCriticalAlerts } from '@/hooks/useCriticalAlerts';
+import { useElementHeight } from '@/hooks/useElementHeight';
+import { BOARD_STATUSES, PLANS, planLabel, STATUS_META } from '@/utils/constants';
+import { cn } from '@/utils/cn';
+import type { QueueFilters, Ticket } from '@/types';
+import { QUEUE_GRID, QueueRow } from './QueueRow';
+
+/** Painel da fila, pensado para leitura a distância (Full HD e 4K). */
+export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
+  const tickets = useTickets((s) => s.tickets);
+  const agents = useTickets((s) => s.agents);
+  const channels = useTickets((s) => s.channels);
+  const perPage = useSettings((s) => s.queueRowsPerPage);
+  const defaults = useSettings((s) => s.defaultQueueFilters);
+  const intervalSec = useSettings((s) => s.queuePageIntervalSec);
+  const showFilters = useSettings((s) => s.showQueueFilters);
+  const sidebarOpen = useUi((s) => s.sidebarOpen);
+  const setSidebarOpen = useUi((s) => s.setSidebarOpen);
+  const [chosen, setFilters] = useState<QueueFilters>(defaults);
+  const filters = showFilters ? chosen : defaults;
+  const now = useServerNow(1000);
+  const waitOf = useWaitCalculator();
+  const idle = useIdle(4000);
+  useWakeLock(true);
+
+  const agentName = useMemo(() => Object.fromEntries(agents.map((a) => [a.id, a.name])), [agents]);
+
+  const queue = useMemo(() => {
+    const list = Object.values(tickets).filter(
+      (t) =>
+        t.status !== 'finalizado' &&
+        (filters.status === 'all' || t.status === filters.status) &&
+        (filters.agentId === 'all' || (t.agentId ?? 'none') === filters.agentId) &&
+        (filters.channel === 'all' || t.channel === filters.channel) &&
+        (filters.plan === 'all' || t.plan === filters.plan),
+    );
+    // Do mais antigo ao mais recente: primeiro quem aguarda resposta, pela primeira mensagem pendente.
+    const key = (t: Ticket) => t.waitingSince ?? `~${t.openedAt}`;
+    return list.sort((a, b) => key(a).localeCompare(key(b)));
+  }, [tickets, filters]);
+
+  const rowsWithWait = useMemo(() => queue.map((t) => ({ t, ...waitOf(t, now) })), [queue, waitOf, now]);
+  useCriticalAlerts(useMemo(() => rowsWithWait.filter((r) => r.t.waitingSince).map((r) => ({ key: `${r.t.id}:${r.t.waitingSince}`, priority: r.priority })), [rowsWithWait]));
+
+  const waitingTotal = useMemo(() => Object.values(tickets).filter((t) => t.status === 'aguardando_equipe').length, [tickets]);
+
+  // Quantidade fixa de chamados por tela (Configurações, padrão 4): cada linha ocupa
+  // uma fração igual da altura disponível, sem barra de rolagem.
+  const [listRef, listHeight] = useElementHeight<HTMLDivElement>();
+  const ROW_GAP = Math.round(window.innerHeight * 0.015);
+  const rowHeight = Math.max(80, Math.floor((listHeight - ROW_GAP * (perPage - 1)) / perPage));
+  const pages = Math.max(1, Math.ceil(rowsWithWait.length / perPage));
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    if (pages <= 1) return setPage(0);
+    const id = window.setInterval(() => setPage((p) => (p + 1) % pages), intervalSec * 1000);
+    return () => window.clearInterval(id);
+  }, [pages, intervalSec]);
+  const current = Math.min(page, pages - 1);
+  const visible = rowsWithWait.slice(current * perPage, current * perPage + perPage);
+
+  const setF = (k: keyof QueueFilters) => (v: string) => setFilters((f) => ({ ...f, [k]: v }));
+
+  return (
+    <div className={cn('flex h-full flex-col gap-[2vh] overflow-hidden p-[2.5vh]', idle && 'cursor-none')}>
+      <header className="flex items-center gap-[3vh]">
+        {!kiosk && !sidebarOpen && !idle && (
+          <button onClick={() => setSidebarOpen(true)} className="rounded-lg p-2 text-muted hover:bg-surface hover:text-fg" title="Mostrar menu">
+            <PanelLeftOpen size={22} />
+          </button>
+        )}
+        <Logo size="tv" />
+        <div className="ml-auto flex items-center gap-[3vh]">
+          <ConnectionBadge large />
+          <FullscreenButton className={cn('transition-opacity', idle && 'pointer-events-none opacity-0')} />
+          <div className="rounded-[1.6vh] border border-line bg-card px-[3vh] py-[1.2vh] text-center">
+            <div className="text-[1.8vh] font-semibold uppercase tracking-wider text-muted">Aguardando resposta</div>
+            <motion.div key={waitingTotal} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="text-[6vh] font-extrabold leading-none tabular-nums" style={{ color: STATUS_META.aguardando_equipe.color }}>
+              {waitingTotal}
+            </motion.div>
+          </div>
+          <div className="text-right">
+            <div className="text-[7vh] font-extrabold leading-none tabular-nums tracking-tight">{format(now, 'HH:mm')}<span className="text-[3.5vh] text-muted">:{format(now, 'ss')}</span></div>
+            <div className="text-[2vh] text-muted first-letter:uppercase">{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }).format(now)}</div>
+          </div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {showFilters && !idle && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="flex flex-wrap items-center gap-3 overflow-hidden">
+            <Select label="Status" value={filters.status} onChange={setF('status')} options={[{ value: 'all', label: 'Todos os status' }, ...BOARD_STATUSES.map((s) => ({ value: s, label: STATUS_META[s].label }))]} />
+            <Select label="Atendente" value={filters.agentId} onChange={setF('agentId')} options={[{ value: 'all', label: 'Todos os atendentes' }, { value: 'none', label: 'Sem atendente' }, ...agents.map((a) => ({ value: a.id, label: a.name }))]} />
+            <Select label="Canal" value={filters.channel} onChange={setF('channel')} options={[{ value: 'all', label: 'Todos os canais' }, ...channels.map((c) => ({ value: c, label: c }))]} />
+            <Select label="Plano" value={filters.plan} onChange={setF('plan')} options={[{ value: 'all', label: 'Todos os planos' }, ...PLANS.map((p) => ({ value: p, label: planLabel(p) }))]} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className={cn(QUEUE_GRID, 'gap-[2vh] px-[2.6vh] text-[2.1vh] font-bold uppercase tracking-wider text-muted')}>
+        <span>Pos.</span><span>Lead</span><span>Canal</span><span>Etapa do Kanban</span><span>Atendente</span><span>Plano</span><span className="text-right">Espera</span>
+      </div>
+
+      <div ref={listRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden" style={{ gap: ROW_GAP }}>
+        {visible.length ? (
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((r, i) => (
+              <motion.div key={r.t.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3 }} style={{ height: rowHeight, flexShrink: 0 }}>
+                <QueueRow
+                  position={current * perPage + i + 1}
+                  ticket={r.t}
+                  agentName={r.t.agentId ? agentName[r.t.agentId] ?? '—' : 'Sem atendente'}
+                  minutes={r.minutes}
+                  priority={r.priority}
+                  height={rowHeight}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        ) : (
+          <div className="flex h-full items-center justify-center text-[4vh] font-semibold text-muted">Nenhum chamado aguardando 🎉</div>
+        )}
+      </div>
+
+      {pages > 1 && (
+        <footer className="flex items-center justify-center gap-[1vh]">
+          {Array.from({ length: pages }, (_, i) => (
+            <span key={i} className={cn('h-[1vh] rounded-full transition-all', i === current ? 'w-[5vh] bg-primary' : 'w-[1vh] bg-line')} />
+          ))}
+          <span className="ml-[1.5vh] text-[1.9vh] text-muted">Página {current + 1} de {pages} · {rowsWithWait.length} chamados</span>
+        </footer>
+      )}
+    </div>
+  );
+}

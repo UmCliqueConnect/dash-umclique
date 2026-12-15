@@ -1,12 +1,22 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { accessSession, DEMO_LOGIN, login } from '@/services/accessService';
-import { isMockMode } from '@/services/api';
+import { accessSession, DEMO_LOGIN, isDemoLoginAvailable, login, verifySession } from '@/services/accessService';
 import { Logo } from './Logo';
 
 /** Entrada do painel com o login único da equipe. */
 export function AccessGate({ children, title = 'Fila de Atendimentos' }: { children: ReactNode; title?: string }) {
   const [allowed, setAllowed] = useState(() => !!accessSession.get());
+
+  // Sessão salva: confere no servidor se ainda vale (senha trocada, token inválido…).
+  useEffect(() => {
+    if (!accessSession.get()) return;
+    void verifySession().then((ok) => {
+      if (!ok) {
+        accessSession.clear();
+        setAllowed(false);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const check = () => setAllowed(!!accessSession.get());
@@ -47,11 +57,11 @@ function LoginScreen({ title, onEnter }: { title: string; onEnter: () => void })
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border border-line bg-card p-7">
         <Logo />
         <h1 className="mt-7 text-xl font-bold">{title}</h1>
-        <p className="mt-1 text-sm text-muted">Entre com o login da equipe de suporte.</p>
+        <p className="mt-1 text-sm text-muted">Entre com o acesso da equipe de suporte.</p>
 
         <label className="mt-6 grid gap-1.5 text-sm font-medium">
-          Usuário
-          <input autoFocus className="input" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+          E-mail
+          <input autoFocus className="input" type="text" inputMode="email" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
         </label>
         <label className="mt-4 grid gap-1.5 text-sm font-medium">
           Senha
@@ -75,9 +85,9 @@ function LoginScreen({ title, onEnter }: { title: string; onEnter: () => void })
         </label>
 
         {error && <p className="mt-3 text-sm text-red-400" role="alert">{error}</p>}
-        {isMockMode && (
+        {isDemoLoginAvailable && (
           <p className="mt-3 rounded-lg bg-surface p-2 text-xs text-muted">
-            Modo demonstração: usuário <b className="text-fg">{DEMO_LOGIN.username}</b> e senha <b className="text-fg">{DEMO_LOGIN.password}</b>. Em produção o login é validado no servidor.
+            Desenvolvimento local: usuário <b className="text-fg">{DEMO_LOGIN.username}</b> e senha <b className="text-fg">{DEMO_LOGIN.password}</b>. Na Vercel vale o acesso admin configurado no servidor.
           </p>
         )}
 

@@ -30,10 +30,16 @@ Para testar a queda de conexão, use “Offline” nas ferramentas do navegador.
 
 ## Acesso
 
-Login único da equipe: **um usuário e uma senha compartilhados** para entrar no painel. O backend valida as
-credenciais e devolve uma sessão. **Uma vez conectado, o acesso se mantém** até clicar em **Sair**, no rodapé do menu.
+Login único da equipe: um **acesso geral de admin** (e-mail e senha) para entrar no painel. Quem valida é a função
+da Vercel em `api/auth/[action].ts`, que lê `email_login` e `senha_login` das variáveis de ambiente do projeto
+(só no servidor, sem prefixo `VITE_`) e devolve uma sessão assinada. **Uma vez conectado, o acesso se mantém** até
+clicar em **Sair**, no rodapé do menu. Trocar a senha na Vercel (sem `AUTH_SECRET`) derruba as sessões abertas.
+Futuramente os usuários vão para o Supabase (Postgres): basta trocar `findUser` na função.
 A TV não usa o login: ela entra pelo pareamento (`/tv`), aprovado no celular com o mesmo login (`/parear`).
-No modo simulado: usuário `suporte`, senha `umclique`.
+No `npm run dev` (sem as funções da Vercel): usuário `suporte`, senha `umclique`. Com `vercel dev`, vale o acesso do `.env`.
+
+As configurações (Exibição, Fila, Alertas…) e os filtros escolhidos na tela da Fila ficam salvos no
+`localStorage` do navegador (`umclique:settings`), um por aparelho.
 
 ## Estrutura
 

@@ -11,6 +11,8 @@ export interface SettingsState {
   queueRowsPerPage: number;
   thresholds: Thresholds;
   defaultQueueFilters: QueueFilters;
+  /** Filtros escolhidos na própria tela da Fila (null = usa os filtros padrão). */
+  queueFilters: QueueFilters | null;
   schedule: DaySchedule[];
   businessHoursMode: BusinessHoursMode;
   soundEnabled: boolean;
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS = {
   queueRowsPerPage: 4,
   thresholds: { attention: 5, high: 15, critical: 30 },
   defaultQueueFilters: { agentId: 'all', channel: 'all', plan: 'all', status: 'aguardando_equipe' } as QueueFilters,
+  queueFilters: null as QueueFilters | null,
   schedule: [
     { enabled: false, start: '08:00', end: '12:00' },
     weekday, weekday, weekday, weekday, weekday,

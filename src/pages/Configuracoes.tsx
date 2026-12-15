@@ -25,7 +25,7 @@ export default function Configuracoes() {
   const agents = useTickets((st) => st.agents);
   const channels = useTickets((st) => st.channels);
 
-  const setFilter = (k: keyof QueueFilters) => (v: string) => s.set({ defaultQueueFilters: { ...s.defaultQueueFilters, [k]: v } });
+  const setFilter = (k: keyof QueueFilters) => (v: string) => s.set({ defaultQueueFilters: { ...s.defaultQueueFilters, [k]: v }, queueFilters: null });
 
   return (
     <>

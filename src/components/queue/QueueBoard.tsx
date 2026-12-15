@@ -31,8 +31,10 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
   const showFilters = useSettings((s) => s.showQueueFilters);
   const sidebarOpen = useUi((s) => s.sidebarOpen);
   const setSidebarOpen = useUi((s) => s.setSidebarOpen);
-  const [chosen, setFilters] = useState<QueueFilters>(defaults);
-  const filters = showFilters ? chosen : defaults;
+  // Filtros escolhidos na tela ficam salvos no localStorage (umclique:settings).
+  const chosen = useSettings((s) => s.queueFilters);
+  const setSettings = useSettings((s) => s.set);
+  const filters = showFilters ? chosen ?? defaults : defaults;
   const now = useServerNow(1000);
   const waitOf = useWaitCalculator();
   const idle = useIdle(4000);
@@ -74,7 +76,7 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
   const current = Math.min(page, pages - 1);
   const visible = rowsWithWait.slice(current * perPage, current * perPage + perPage);
 
-  const setF = (k: keyof QueueFilters) => (v: string) => setFilters((f) => ({ ...f, [k]: v }));
+  const setF = (k: keyof QueueFilters) => (v: string) => setSettings({ queueFilters: { ...filters, [k]: v } });
 
   return (
     <div className={cn('flex h-full flex-col gap-[2vh] overflow-hidden p-[2.5vh]', idle && 'cursor-none')}>

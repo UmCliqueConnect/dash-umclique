@@ -41,7 +41,7 @@ export default function Configuracoes() {
           <Row label="Tema" hint="Escuro é o padrão.">
             <Select label="Tema" value={s.theme} onChange={(v) => s.set({ theme: v as 'dark' | 'light' })} options={[{ value: 'dark', label: 'Escuro' }, { value: 'light', label: 'Claro' }]} />
           </Row>
-          <Row label="Menu oculto ao abrir na TV" hint="A Fila abre sem o menu lateral em telas de TV.">
+          <Row label="Menu oculto ao abrir na TV" hint="A Fila de atendimento abre sem o menu lateral, que volta ao sair dela.">
             <Toggle label="Menu oculto na TV" checked={s.hideMenuOnTv} onChange={(v) => s.set({ hideMenuOnTv: v })} />
           </Row>
           <Row label="Mostrar filtros na Fila de atendimento" hint="Desligado, a fila usa os filtros padrão definidos em Fila, com a tela mais limpa.">

@@ -6,12 +6,20 @@ import { deviceSession, heartbeat } from '@/services/pairingService';
 import { useSettings } from '@/stores/settingsStore';
 import { useUi } from '@/stores/uiStore';
 
-/** Fila dentro do painel (equipe). Na TV o menu começa oculto, conforme Configurações. */
+/**
+ * Fila dentro do painel (equipe). Com "Menu oculto ao abrir na TV" ligado, o menu lateral
+ * se esconde ao entrar na Fila e volta como estava ao sair dela.
+ */
 export default function FilaTV() {
   const hideMenuOnTv = useSettings((s) => s.hideMenuOnTv);
   useEffect(() => {
-    const looksLikeTv = window.innerWidth >= 1900 || new URLSearchParams(window.location.search).has('tv');
-    if (hideMenuOnTv && looksLikeTv) useUi.getState().setSidebarOpen(false);
+    if (!hideMenuOnTv) return;
+    const ui = useUi.getState();
+    const wasOpen = ui.sidebarOpen;
+    ui.setSidebarOpen(false);
+    return () => {
+      if (wasOpen) useUi.getState().setSidebarOpen(true);
+    };
   }, [hideMenuOnTv]);
   return <QueueBoard />;
 }

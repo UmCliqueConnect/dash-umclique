@@ -90,9 +90,15 @@ export function makeTicket(now: number, status: TicketStatus, waitMin = 0): Tick
   };
 }
 
-/** 36 chamados ativos + finalizados do dia. */
-export function seedTickets(now: number): Ticket[] {
-  const waits = [1, 2, 3, 4, 6, 7, 9, 11, 13, 16, 18, 21, 24, 27, 31, 38, 45, 52];
+/**
+ * 36 chamados ativos + finalizados do dia.
+ * As esperas fictícias ficam abaixo do limite de "Atenção" (Configurações → Fila):
+ * a equipe simulada responde antes de o lead chegar nele.
+ */
+export function seedTickets(now: number, attentionMin = 5): Ticket[] {
+  const count = 18;
+  const maxWait = Math.max(0.2, attentionMin - 0.5);
+  const waits = Array.from({ length: count }, (_, i) => (maxWait * (i + 1)) / count);
   const list: Ticket[] = [
     ...waits.map((w) => makeTicket(now, 'aguardando_equipe', w)),
     ...Array.from({ length: 11 }, () => makeTicket(now, 'em_atendimento')),

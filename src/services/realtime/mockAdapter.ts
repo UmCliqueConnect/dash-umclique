@@ -1,6 +1,7 @@
 import type { Ticket, TicketEvent } from '@/types';
 import { AGENTS, KANBAN_STAGES, LEAD_MESSAGES, TEAM_MESSAGES, makeTicket, pick, rand } from '@/mocks/data';
 import { serverNow } from '../serverClock';
+import { useSettings } from '@/stores/settingsStore';
 import { Emitter } from './emitter';
 import type { LocalEvent, RealtimeAdapter } from './types';
 
@@ -65,6 +66,17 @@ export class MockRealtimeAdapter extends Emitter implements RealtimeAdapter {
     const inService = by('em_atendimento');
     const dev = by('aguardando_dev');
     const r = rand();
+
+    // A lista fictícia respeita Configurações → Fila: nenhum lead passa do limite de "Atenção".
+    // Quem está perto dele é respondido pela equipe simulada neste mesmo ciclo.
+    const limitMs = useSettings.getState().thresholds.attention * 60_000 - 15_000;
+    const now = serverNow();
+    const due = waiting.filter((t) => t.waitingSince && now - Date.parse(t.waitingSince) >= limitMs);
+    for (const t of due) {
+      const agentId = t.agentId ?? pick(AGENTS.filter((a) => a.online)).id;
+      this.emitLocal({ type: 'message.sent', ticketId: t.id, payload: { text: pick(TEAM_MESSAGES), agentId } });
+    }
+    if (due.length) return;
 
     if (r < 0.18 || active.length < 20) {
       const t = makeTicket(serverNow(), 'aguardando_equipe', 0);

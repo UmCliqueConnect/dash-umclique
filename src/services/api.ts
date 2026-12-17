@@ -4,14 +4,16 @@ type Provider = 'mock' | 'json' | 'supabase' | 'reverb';
 const DATA_KEY = 'umclique:data-source';
 
 /**
- * Fonte dos dados. Vem do env (VITE_REALTIME_PROVIDER), mas dá para trocar entre os
+ * Fonte dos dados. Vem do env (VITE_REALTIME_PROVIDER; vazio ou "mock" = JSON de exemplo), mas dá para trocar entre os
  * dois modos de demonstração pelo endereço, sem novo deploy (fica salvo neste navegador):
  *   ?dados=json      → leads do JSON de exemplo da API (src/mocks/api/unanswered.json)
  *   ?dados=simulado  → simulação aleatória
  *   ?dados=padrao    → volta ao que o env define
  */
 function resolveProvider(): Provider {
-  const fromEnv = (import.meta.env.VITE_REALTIME_PROVIDER ?? 'mock') as Provider;
+  // Sem fonte real configurada, o padrão é o JSON de exemplo da API.
+  const env = import.meta.env.VITE_REALTIME_PROVIDER as Provider | undefined;
+  const fromEnv: Provider = !env || env === 'mock' ? 'json' : env;
   try {
     const param = new URLSearchParams(window.location.search).get('dados');
     if (param === 'json') localStorage.setItem(DATA_KEY, 'json');

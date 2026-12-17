@@ -35,14 +35,7 @@ export const QueueRow = memo(function QueueRow({ position, ticket, agentName, mi
       <span className="font-extrabold tabular-nums text-muted" style={{ fontSize: px(0.34) }}>{position}</span>
 
       <div className="min-w-0">
-        <div className="flex min-w-0 items-center leading-tight" style={{ gap: px(0.06) }}>
-          <span className="truncate font-extrabold" style={{ fontSize: px(0.27) }}>{ticket.lead.name}</span>
-          {ticket.archived && (
-            <span className="shrink-0 rounded-[0.8vh] bg-line font-bold uppercase text-muted" style={{ fontSize: px(0.11), padding: `${px(0.02)}px ${px(0.05)}px` }}>
-              Arquivada
-            </span>
-          )}
-        </div>
+        <div className="truncate font-extrabold leading-tight" style={{ fontSize: px(0.27) }}>{ticket.lead.name}</div>
         <div className="truncate tabular-nums text-muted" style={{ fontSize: px(0.15), marginTop: px(0.03) }}>{maskPhone(ticket.lead.phone)}</div>
       </div>
 

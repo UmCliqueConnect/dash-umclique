@@ -22,16 +22,16 @@ export interface SettingsState {
   reset: () => void;
 }
 
-const weekday: DaySchedule = { enabled: true, start: '08:00', end: '18:00' };
+const weekday: DaySchedule = { enabled: true, start: '08:00', end: '19:00' };
 
 export const DEFAULT_SETTINGS = {
   theme: 'dark' as const,
   hideMenuOnTv: true,
-  showQueueFilters: true,
+  showQueueFilters: false,
   showKanbanFilters: true,
   queuePageIntervalSec: 15,
   queueRowsPerPage: 4,
-  thresholds: { attention: 5, high: 15, critical: 30 },
+  thresholds: { attention: 15, high: 20, critical: 30 },
   defaultQueueFilters: { agentId: 'all', channel: 'all', plan: 'all', status: 'aguardando_equipe' } as QueueFilters,
   queueFilters: null as QueueFilters | null,
   schedule: [
@@ -52,6 +52,23 @@ export const useSettings = create<SettingsState>()(
       set: (patch) => set(patch),
       reset: () => set({ ...DEFAULT_SETTINGS, webhooks: [], apiKeys: [] }),
     }),
-    { name: 'umclique:settings', version: 1 },
+    {
+      name: 'umclique:settings',
+      version: 2,
+      // v2: novos padrões da Fila (filtros ocultos, termômetro 15/20/30, expediente 8h às 19h)
+      // aplicados também a quem já tinha configurações salvas.
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Partial<SettingsState>;
+        if (version < 2) {
+          return {
+            ...s,
+            showQueueFilters: DEFAULT_SETTINGS.showQueueFilters,
+            thresholds: DEFAULT_SETTINGS.thresholds,
+            schedule: DEFAULT_SETTINGS.schedule,
+          } as SettingsState;
+        }
+        return s as SettingsState;
+      },
+    },
   ),
 );

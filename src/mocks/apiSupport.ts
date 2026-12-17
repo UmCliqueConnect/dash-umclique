@@ -34,7 +34,8 @@ const shift = (iso: string) => new Date(Date.parse(iso) + offset).toISOString();
 
 export function ticketsFromUnanswered(now: number): { tickets: Ticket[]; agents: Agent[]; channels: string[] } {
   offset = now - Date.parse(unanswered.checked_at);
-  const leads = unanswered.leads.filter((l) => !isOnlyAcknowledgement(l));
+  // Conversas arquivadas não entram no painel; "ok"/👍 sozinho também não.
+  const leads = unanswered.leads.filter((l) => !l.archived && !isOnlyAcknowledgement(l));
 
   const agents = new Map<string, Agent>();
   for (const a of [...unanswered.leads.map((l) => l.assigned_agent), ...answered.leads.map((l) => l.replied_by)]) {
@@ -52,7 +53,6 @@ export function ticketsFromUnanswered(now: number): { tickets: Ticket[]; agents:
     openedAt: shift(l.waiting_since),
     closedAt: null,
     waitingSince: shift(l.waiting_since),
-    archived: l.archived,
     lastMessage: { from: 'lead', text: l.last_message_preview, at: shift(l.last_client_message_at) },
   }));
 

@@ -61,7 +61,7 @@ export default function Configuracoes() {
         </Section>
 
         <Section id="fila" icon={ListOrdered} title="Fila" description="Termômetro de atendimento, filtros padrão e horário comercial.">
-          <Row label="Limites do termômetro" hint="Em minutos de espera. Padrão: 5, 15 e 30.">
+          <Row label="Limites do termômetro" hint="Em minutos de espera. Padrão: 15, 20 e 30.">
             {([['attention', 'atencao'], ['high', 'alta'], ['critical', 'critica']] as const).map(([k, p]) => (
               <label key={k} className="flex items-center gap-2 text-sm">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: PRIORITY_META[p].color }} />

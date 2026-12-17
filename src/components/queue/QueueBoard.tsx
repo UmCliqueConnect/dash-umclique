@@ -15,7 +15,10 @@ import { useWakeLock } from '@/hooks/useWakeLock';
 import { FullscreenButton } from '@/components/layout/FullscreenButton';
 import { useCriticalAlerts } from '@/hooks/useCriticalAlerts';
 import { useElementHeight } from '@/hooks/useElementHeight';
-import { BOARD_STATUSES, PLANS, planLabel, STATUS_META } from '@/utils/constants';
+import { BOARD_STATUSES, PLANS, planLabel, PRIORITY_META, STATUS_META } from '@/utils/constants';
+import { useQuery } from '@tanstack/react-query';
+import { fetchResponseTime } from '@/services/responseTimeService';
+import { priorityFor } from '@/utils/waitTime';
 import { cn } from '@/utils/cn';
 import type { QueueFilters, Ticket } from '@/types';
 import { QUEUE_GRID, QueueRow } from './QueueRow';
@@ -65,7 +68,18 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
   const rowsWithWait = useMemo(() => queue.map((t) => ({ t, ...waitOf(t, now) })), [queue, waitOf, now]);
   useCriticalAlerts(useMemo(() => rowsWithWait.filter((r) => r.t.waitingSince).map((r) => ({ key: `${r.t.id}:${r.t.waitingSince}`, priority: r.priority })), [rowsWithWait]));
 
-  const waitingTotal = useMemo(() => Object.values(tickets).filter((t) => t.status === 'aguardando_equipe').length, [tickets]);
+  // Tempo médio de resposta da equipe hoje (GET /public-support/response-time), a cada 5 minutos.
+  // A meta é o limite de "Atenção" das Configurações; a cor segue o termômetro.
+  const thresholds = useSettings((s) => s.thresholds);
+  const responseTime = useQuery({
+    queryKey: ['response-time', thresholds.attention],
+    queryFn: () => fetchResponseTime(thresholds.attention),
+    refetchInterval: 5 * 60_000,
+    staleTime: 5 * 60_000,
+  });
+  const avgSeconds = responseTime.data?.team.avg_response_seconds ?? null;
+  const avgMinutes = avgSeconds == null ? null : Math.round(avgSeconds / 60);
+  const avgColor = avgMinutes == null ? 'var(--muted)' : PRIORITY_META[priorityFor(avgMinutes, thresholds)].color;
 
   // Quantidade fixa de chamados por tela (Configurações, padrão 4): cada linha ocupa
   // uma fração igual da altura disponível, sem barra de rolagem.
@@ -97,10 +111,16 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
           <ConnectionBadge large />
           <FullscreenButton className={cn('transition-opacity', idle && 'pointer-events-none opacity-0')} />
           <div className="rounded-[1.6vh] border border-line bg-card px-[3vh] py-[1.2vh] text-center">
-            <div className="text-[1.8vh] font-semibold uppercase tracking-wider text-muted">Aguardando resposta</div>
-            <motion.div key={waitingTotal} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="text-[6vh] font-extrabold leading-none tabular-nums" style={{ color: STATUS_META.aguardando_equipe.color }}>
-              {waitingTotal}
+            <div className="text-[1.8vh] font-semibold uppercase tracking-wider text-muted">Tempo médio de resposta</div>
+            <motion.div key={avgMinutes ?? 'none'} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="leading-none tabular-nums" style={{ color: avgColor }}>
+              <span className="text-[6vh] font-extrabold">{avgMinutes ?? '—'}</span>
+              {avgMinutes != null && <span className="ml-[0.5vh] text-[2.4vh] font-bold">min</span>}
             </motion.div>
+            {responseTime.data?.team.within_target_percent != null && (
+              <div className="mt-[0.4vh] text-[1.5vh] text-muted">
+                {Math.round(responseTime.data.team.within_target_percent)}% em até {responseTime.data.target_minutes} min
+              </div>
+            )}
           </div>
           <div className="text-right">
             <div className="text-[7vh] font-extrabold leading-none tabular-nums tracking-tight">{format(now, 'HH:mm')}<span className="text-[3.5vh] text-muted">:{format(now, 'ss')}</span></div>

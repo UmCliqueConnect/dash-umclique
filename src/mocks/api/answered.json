@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "checked_at": "2026-12-17T14:31:00Z",
+  "next_since": "2026-12-17T14:31:00Z",
+  "has_more": false,
+  "count": 3,
+  "leads": [
+    {
+      "conversation_id": "0b6f8f1e-3c2a-4d7e-9a11-5e2c7a1d0009",
+      "mensagem_da_equipe": true,
+      "waiting_since": "2026-12-17T14:25:00Z",
+      "replied_at": "2026-12-17T14:29:50Z",
+      "response_seconds": 290,
+      "replied_by": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0005", "name": "Fernanda Rocha" }
+    },
+    {
+      "conversation_id": "0b6f8f1e-3c2a-4d7e-9a11-5e2c7a1d0005",
+      "mensagem_da_equipe": true,
+      "waiting_since": "2026-12-17T14:07:00Z",
+      "replied_at": "2026-12-17T14:30:05Z",
+      "response_seconds": 1385,
+      "replied_by": null
+    },
+    {
+      "conversation_id": "0b6f8f1e-3c2a-4d7e-9a11-5e2c7a1d0002",
+      "mensagem_da_equipe": true,
+      "waiting_since": "2026-12-17T13:51:00Z",
+      "replied_at": "2026-12-17T14:30:40Z",
+      "response_seconds": 2380,
+      "replied_by": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0003", "name": "Camila Souza" }
+    }
+  ]
+}

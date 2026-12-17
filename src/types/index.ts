@@ -33,7 +33,10 @@ export interface Ticket {
   lead: Lead;
   agentId: string | null;
   channel: Channel;
-  plan: Plan;
+  /** Plano do cliente, ou `null` quando ele não tem plano. */
+  plan: Plan | null;
+  /** Conversa arquivada no CRM: continua na fila, com aviso, até a equipe responder. */
+  archived?: boolean;
   /** Etapa do kanban do CRM (kanban_stage da conversa). */
   kanbanStage: KanbanStage | null;
   status: TicketStatus;

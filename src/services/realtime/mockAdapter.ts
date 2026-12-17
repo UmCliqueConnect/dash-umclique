@@ -13,7 +13,17 @@ let seq = 0;
  */
 export class MockRealtimeAdapter extends Emitter implements RealtimeAdapter {
   private timer: number | undefined;
+  private scriptTimers: number[] = [];
+  private scriptPlayed = false;
   private readTickets: () => Ticket[] = () => [];
+
+  /**
+   * `simulate: false` desliga os acontecimentos aleatórios (modo JSON de exemplo).
+   * `script` são eventos fixos, disparados uma vez depois do atraso de cada um.
+   */
+  constructor(private opts: { simulate?: boolean; script?: () => { delayMs: number; event: LocalEvent }[] } = {}) {
+    super();
+  }
 
   setStateReader(fn: () => Ticket[]) {
     this.readTickets = fn;
@@ -29,6 +39,7 @@ export class MockRealtimeAdapter extends Emitter implements RealtimeAdapter {
 
   disconnect() {
     window.clearTimeout(this.timer);
+    this.scriptTimers.forEach((id) => window.clearTimeout(id));
     window.removeEventListener('online', this.handleOnline);
     window.removeEventListener('offline', this.handleOffline);
   }
@@ -48,7 +59,11 @@ export class MockRealtimeAdapter extends Emitter implements RealtimeAdapter {
 
   private start() {
     this.setStatus('live');
-    this.schedule();
+    if (this.opts.script && !this.scriptPlayed) {
+      this.scriptPlayed = true;
+      this.scriptTimers = this.opts.script().map(({ delayMs, event }) => window.setTimeout(() => this.emitLocal(event), delayMs));
+    }
+    if (this.opts.simulate !== false) this.schedule();
   }
 
   private schedule() {

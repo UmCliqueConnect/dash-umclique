@@ -35,7 +35,14 @@ export const QueueRow = memo(function QueueRow({ position, ticket, agentName, mi
       <span className="font-extrabold tabular-nums text-muted" style={{ fontSize: px(0.34) }}>{position}</span>
 
       <div className="min-w-0">
-        <div className="truncate font-extrabold leading-tight" style={{ fontSize: px(0.27) }}>{ticket.lead.name}</div>
+        <div className="flex min-w-0 items-center leading-tight" style={{ gap: px(0.06) }}>
+          <span className="truncate font-extrabold" style={{ fontSize: px(0.27) }}>{ticket.lead.name}</span>
+          {ticket.archived && (
+            <span className="shrink-0 rounded-[0.8vh] bg-line font-bold uppercase text-muted" style={{ fontSize: px(0.11), padding: `${px(0.02)}px ${px(0.05)}px` }}>
+              Arquivada
+            </span>
+          )}
+        </div>
         <div className="truncate tabular-nums text-muted" style={{ fontSize: px(0.15), marginTop: px(0.03) }}>{maskPhone(ticket.lead.phone)}</div>
       </div>
 
@@ -58,8 +65,14 @@ export const QueueRow = memo(function QueueRow({ position, ticket, agentName, mi
       <div className="truncate text-fg/85" style={{ fontSize: px(0.16) }}>{agentName}</div>
 
       <div className="min-w-0 leading-tight">
-        <div className="truncate font-bold text-primary" style={{ fontSize: px(0.17) }}>{ticket.plan}</div>
-        <div className="truncate font-semibold text-fg/80" style={{ fontSize: px(0.14) }}>{formatPlanPrice(ticket.plan)}/mês</div>
+        {ticket.plan ? (
+          <>
+            <div className="truncate font-bold text-primary" style={{ fontSize: px(0.17) }}>{ticket.plan}</div>
+            <div className="truncate font-semibold text-fg/80" style={{ fontSize: px(0.14) }}>{formatPlanPrice(ticket.plan)}/mês</div>
+          </>
+        ) : (
+          <div className="truncate font-semibold text-muted" style={{ fontSize: px(0.16) }}>Sem plano</div>
+        )}
       </div>
 
       {waiting ? (

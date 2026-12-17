@@ -34,7 +34,13 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
   // Filtros escolhidos na tela ficam salvos no localStorage (umclique:settings).
   const chosen = useSettings((s) => s.queueFilters);
   const setSettings = useSettings((s) => s.set);
-  const filters = showFilters ? chosen ?? defaults : defaults;
+  const picked = showFilters ? chosen ?? defaults : defaults;
+  // Filtro salvo com um atendente ou canal que não existe nesta fonte de dados: vale "Todos".
+  const filters = useMemo<QueueFilters>(() => ({
+    ...picked,
+    agentId: picked.agentId === 'all' || picked.agentId === 'none' || agents.some((a) => a.id === picked.agentId) ? picked.agentId : 'all',
+    channel: picked.channel === 'all' || channels.includes(picked.channel) ? picked.channel : 'all',
+  }), [picked, agents, channels]);
   const now = useServerNow(1000);
   const waitOf = useWaitCalculator();
   const idle = useIdle(4000);

@@ -1,0 +1,46 @@
+{
+  "400_invalid_kanban_stage": {
+    "success": false,
+    "error": { "status": 400, "code": "invalid_kanban_stage", "message": "Use de 1 a 30 ids (uuid) de etapa, separados por vírgula" }
+  },
+  "400_missing_since": {
+    "success": false,
+    "error": { "status": 400, "code": "missing_since", "message": "O parâmetro since é obrigatório" }
+  },
+  "400_since_too_old": {
+    "success": false,
+    "error": { "status": 400, "code": "since_too_old", "message": "O since pode ter no máximo 7 dias" }
+  },
+  "400_period_too_long": {
+    "success": false,
+    "error": { "status": 400, "code": "period_too_long", "message": "O período pode ter no máximo 31 dias" }
+  },
+  "401_unauthorized": {
+    "success": false,
+    "error": { "status": 401, "code": "unauthorized", "message": "Chave de API ausente ou inválida" }
+  },
+  "404_kanban_stage_not_found": {
+    "success": false,
+    "error": { "status": 404, "code": "kanban_stage_not_found", "message": "Etapa não encontrada" }
+  },
+  "404_agent_not_found": {
+    "success": false,
+    "error": { "status": 404, "code": "agent_not_found", "message": "Atendente não encontrado" }
+  },
+  "404_route_not_found": {
+    "success": false,
+    "error": { "status": 404, "code": "route_not_found", "message": "Rota não encontrada" }
+  },
+  "405_method_not_allowed": {
+    "success": false,
+    "error": { "status": 405, "code": "method_not_allowed", "message": "Use GET" }
+  },
+  "429_rate_limited": {
+    "success": false,
+    "error": { "status": 429, "code": "rate_limited", "message": "Muitas requisições. Tente novamente em 30 segundos", "retry_after_seconds": 30 }
+  },
+  "500_internal_error": {
+    "success": false,
+    "error": { "status": 500, "code": "internal_error", "message": "Erro interno. Tente novamente" }
+  }
+}

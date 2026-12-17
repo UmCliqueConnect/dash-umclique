@@ -1,7 +1,34 @@
 import axios from 'axios';
 
-export const realtimeProvider = (import.meta.env.VITE_REALTIME_PROVIDER ?? 'mock') as 'mock' | 'supabase' | 'reverb';
-export const isMockMode = realtimeProvider === 'mock';
+type Provider = 'mock' | 'json' | 'supabase' | 'reverb';
+const DATA_KEY = 'umclique:data-source';
+
+/**
+ * Fonte dos dados. Vem do env (VITE_REALTIME_PROVIDER), mas dá para trocar entre os
+ * dois modos de demonstração pelo endereço, sem novo deploy (fica salvo neste navegador):
+ *   ?dados=json      → leads do JSON de exemplo da API (src/mocks/api/unanswered.json)
+ *   ?dados=simulado  → simulação aleatória
+ *   ?dados=padrao    → volta ao que o env define
+ */
+function resolveProvider(): Provider {
+  const fromEnv = (import.meta.env.VITE_REALTIME_PROVIDER ?? 'mock') as Provider;
+  try {
+    const param = new URLSearchParams(window.location.search).get('dados');
+    if (param === 'json') localStorage.setItem(DATA_KEY, 'json');
+    else if (param === 'simulado') localStorage.setItem(DATA_KEY, 'mock');
+    else if (param === 'padrao') localStorage.removeItem(DATA_KEY);
+    const chosen = localStorage.getItem(DATA_KEY) as Provider | null;
+    if (chosen === 'json' || chosen === 'mock') return chosen;
+  } catch {
+    /* sem localStorage: segue o env */
+  }
+  return fromEnv;
+}
+
+export const realtimeProvider = resolveProvider();
+/** Dados de demonstração (simulados ou JSON de exemplo): nada é pedido à API. */
+export const isMockMode = realtimeProvider === 'mock' || realtimeProvider === 'json';
+export const isJsonMock = realtimeProvider === 'json';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',

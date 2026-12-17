@@ -1,0 +1,58 @@
+{
+  "success": true,
+  "checked_at": "2026-12-17T14:30:00Z",
+  "period": {
+    "from": "2026-12-17T03:00:00Z",
+    "to": "2026-12-18T02:59:59Z"
+  },
+  "target_minutes": 15,
+  "team": {
+    "responses_count": 48,
+    "avg_response_seconds": 612,
+    "median_response_seconds": 450,
+    "within_target_count": 39,
+    "within_target_percent": 81.3
+  },
+  "agents": [
+    {
+      "agent": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0001", "name": "Rayssa Lima" },
+      "responses_count": 16,
+      "avg_response_seconds": 420,
+      "median_response_seconds": 360,
+      "within_target_count": 15,
+      "within_target_percent": 93.8
+    },
+    {
+      "agent": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0002", "name": "Bruno Costa" },
+      "responses_count": 12,
+      "avg_response_seconds": 780,
+      "median_response_seconds": 600,
+      "within_target_count": 8,
+      "within_target_percent": 66.7
+    },
+    {
+      "agent": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0003", "name": "Camila Souza" },
+      "responses_count": 10,
+      "avg_response_seconds": 540,
+      "median_response_seconds": 480,
+      "within_target_count": 9,
+      "within_target_percent": 90.0
+    },
+    {
+      "agent": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0005", "name": "Fernanda Rocha" },
+      "responses_count": 7,
+      "avg_response_seconds": 690,
+      "median_response_seconds": 510,
+      "within_target_count": 5,
+      "within_target_percent": 71.4
+    },
+    {
+      "agent": null,
+      "responses_count": 3,
+      "avg_response_seconds": 1020,
+      "median_response_seconds": 900,
+      "within_target_count": 2,
+      "within_target_percent": 66.7
+    }
+  ]
+}

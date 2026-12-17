@@ -19,9 +19,10 @@ export const PLAN_PRICES: Record<Plan, number> = {
 export const PLANS = Object.keys(PLAN_PRICES) as Plan[];
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-export const formatPlanPrice = (plan: Plan) => (PLAN_PRICES[plan] != null ? brl.format(PLAN_PRICES[plan]) : '');
+export const formatPlanPrice = (plan: Plan | null) => (plan && PLAN_PRICES[plan] != null ? brl.format(PLAN_PRICES[plan]) : '');
 /** Ex.: "Intermediário · R$ 238" */
-export const planLabel = (plan: Plan) => {
+export const planLabel = (plan: Plan | null) => {
+  if (!plan) return 'Sem plano';
   const price = formatPlanPrice(plan);
   return price ? `${plan} · ${price}` : plan;
 };

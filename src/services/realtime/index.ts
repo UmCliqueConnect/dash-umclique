@@ -1,6 +1,7 @@
 import type { Ticket } from '@/types';
 import { realtimeProvider } from '../api';
 import { MockRealtimeAdapter } from './mockAdapter';
+import { scriptedAnswers } from '@/mocks/apiSupport';
 import { ReverbAdapter } from './reverbAdapter';
 import { SupabaseAdapter } from './supabaseAdapter';
 import type { LocalEvent, RealtimeAdapter } from './types';
@@ -11,6 +12,8 @@ function create(): RealtimeAdapter {
       return new SupabaseAdapter();
     case 'reverb':
       return new ReverbAdapter();
+    case 'json':
+      return new MockRealtimeAdapter({ simulate: false, script: scriptedAnswers });
     default:
       return new MockRealtimeAdapter();
   }

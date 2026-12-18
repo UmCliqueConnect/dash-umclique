@@ -1,7 +1,7 @@
 {
   "success": true,
   "checked_at": "2026-12-17T14:30:00Z",
-  "next_since": "2026-12-17T14:06:00Z",
+  "next_since": "2026-12-17T14:04:55Z",
   "has_more": true,
   "count": 2,
   "leads": [
@@ -31,9 +31,9 @@
       "plan_price": 238.0,
       "channel": { "id": "7d1c2f60-4b8e-4f0a-a6c3-1f9e2b3c0001", "name": "Suporte 01" },
       "contact": { "name": "Lucas Ferreira", "phone": "55119***4471", "email": "lucas***@***.com.br" },
-      "waiting_since": "2026-12-17T13:51:00Z",
-      "eligible_at": "2026-12-17T14:06:00Z",
-      "waiting_minutes": 39,
+      "waiting_since": "2026-12-17T13:49:55Z",
+      "eligible_at": "2026-12-17T14:04:55Z",
+      "waiting_minutes": 40,
       "pending_messages_count": 2,
       "last_client_message_at": "2026-12-17T13:58:00Z",
       "assigned_agent": null,

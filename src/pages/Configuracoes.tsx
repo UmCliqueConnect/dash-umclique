@@ -10,7 +10,7 @@ import { useSettings } from '@/stores/settingsStore';
 import { useTickets } from '@/stores/ticketsStore';
 import { playCriticalAlert } from '@/hooks/useAlertSound';
 import { BOARD_STATUSES, PLANS, planLabel, PRIORITY_META, STATUS_META, WEEKDAY_LABELS } from '@/utils/constants';
-import type { QueueFilters, Thresholds } from '@/types';
+import type { QueueFilters, QueueOrder, Thresholds } from '@/types';
 
 const NAV = [
   { id: 'exibicao', label: 'Exibição' },
@@ -60,7 +60,13 @@ export default function Configuracoes() {
           </Row>
         </Section>
 
-        <Section id="fila" icon={ListOrdered} title="Fila" description="Termômetro de atendimento, filtros padrão e horário comercial.">
+        <Section id="fila" icon={ListOrdered} title="Fila" description="Ordem dos leads, termômetro de atendimento, filtros padrão e horário comercial.">
+          <Row label="Ordem da fila" hint="Por pontos: minutos de espera × peso do plano. Por espera: quem aguarda há mais tempo vem primeiro, sem olhar o plano.">
+            <Select label="Ordem da fila" value={s.queueOrder} onChange={(v) => s.set({ queueOrder: v as QueueOrder })} options={[{ value: 'points', label: 'Pontos (espera e plano)' }, { value: 'wait', label: 'Só tempo de espera' }]} />
+          </Row>
+          <Row label="Mostrar pontos na Fila" hint="Desligado, a linha mostra só os minutos. A ordem da fila não muda.">
+            <Toggle label="Pontos na Fila" checked={s.showQueuePoints} onChange={(v) => s.set({ showQueuePoints: v })} />
+          </Row>
           <Row label="Limites do termômetro" hint="Em minutos de espera. Padrão: 15, 20 e 30.">
             {([['attention', 'atencao'], ['high', 'alta'], ['critical', 'critica']] as const).map(([k, p]) => (
               <label key={k} className="flex items-center gap-2 text-sm">

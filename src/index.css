@@ -82,6 +82,29 @@ body {
   animation: critical-pulse 1.8s ease-in-out infinite;
 }
 
+/* Lead que ultrapassou outro na fila: brilho roxo e faixa de luz (4s, ver useOvertakes). */
+@keyframes overtake-glow {
+  0% { box-shadow: 0 0 0 0 rgb(152 97 245 / 0); }
+  12%, 60% { box-shadow: 0 0 0 4px rgb(152 97 245 / 0.9), 0 0 40px 6px rgb(152 97 245 / 0.55); }
+  100% { box-shadow: 0 0 0 0 rgb(152 97 245 / 0); }
+}
+@keyframes overtake-sweep {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@keyframes overtake-arrow {
+  0%, 100% { transform: translateY(15%); }
+  50% { transform: translateY(-15%); }
+}
+.animate-overtake {
+  background-image: linear-gradient(100deg, transparent 35%, rgb(152 97 245 / 0.35) 50%, transparent 65%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: overtake-glow 4s ease-out both, overtake-sweep 1.4s ease-in-out both;
+}
+.animate-overtake-arrow { animation: overtake-arrow 0.7s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-critical { animation: none; }
+  .animate-critical, .animate-overtake-arrow { animation: none; }
+  .animate-overtake { animation: none; background-image: none; box-shadow: 0 0 0 4px rgb(152 97 245 / 0.9); }
 }

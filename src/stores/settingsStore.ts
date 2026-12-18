@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ApiKey, BusinessHoursMode, DaySchedule, QueueFilters, Thresholds, Webhook } from '@/types';
+import type { ApiKey, BusinessHoursMode, DaySchedule, QueueFilters, QueueOrder, Thresholds, Webhook } from '@/types';
 
 export interface SettingsState {
   theme: 'dark' | 'light';
@@ -9,6 +9,8 @@ export interface SettingsState {
   showKanbanFilters: boolean;
   queuePageIntervalSec: number;
   queueRowsPerPage: number;
+  queueOrder: QueueOrder;
+  showQueuePoints: boolean;
   thresholds: Thresholds;
   defaultQueueFilters: QueueFilters;
   /** Filtros escolhidos na própria tela da Fila (null = usa os filtros padrão). */
@@ -31,6 +33,8 @@ export const DEFAULT_SETTINGS = {
   showKanbanFilters: true,
   queuePageIntervalSec: 15,
   queueRowsPerPage: 4,
+  queueOrder: 'points' as QueueOrder,
+  showQueuePoints: true,
   thresholds: { attention: 15, high: 20, critical: 30 },
   defaultQueueFilters: { agentId: 'all', channel: 'all', plan: 'all', status: 'aguardando_equipe' } as QueueFilters,
   queueFilters: null as QueueFilters | null,

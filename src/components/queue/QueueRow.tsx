@@ -1,23 +1,28 @@
 import { memo } from 'react';
-import { Phone } from 'lucide-react';
+import { ChevronsUp, Phone } from 'lucide-react';
 import type { Priority, Ticket } from '@/types';
 import { formatPlanPrice, PRIORITY_META, STATUS_META } from '@/utils/constants';
+import { formatPoints } from '@/utils/queuePriority';
 import { maskPhone } from '@/utils/phone';
 import { cn } from '@/utils/cn';
 
-/** Colunas: posição · lead · canal (número) · etapa do kanban · atendente · plano · espera */
-export const QUEUE_GRID = 'grid grid-cols-[0.5fr_2.6fr_1.5fr_1.6fr_1.4fr_1.4fr_1.9fr] items-center';
+/** Colunas: posição · lead · canal (número) · etapa do kanban · atendente · plano · espera e pontos */
+export const QUEUE_GRID = 'grid grid-cols-[0.5fr_2.6fr_1.5fr_1.6fr_1.4fr_1.4fr_1.5fr] items-center';
 
 /**
  * Linha da fila para leitura a distância. Todas as fontes são proporcionais
  * à altura da linha, então 4 chamados por tela ficam grandes em Full HD e em 4K.
  */
-export const QueueRow = memo(function QueueRow({ position, ticket, agentName, minutes, priority, height }: {
+export const QueueRow = memo(function QueueRow({ position, ticket, agentName, minutes, points, priority, overtaking, height }: {
   position: number;
   ticket: Ticket;
   agentName: string;
   minutes: number;
+  /** null = pontos ocultos em Configurações. */
+  points: number | null;
   priority: Priority;
+  /** Acabou de ultrapassar outro lead: destaque temporário. */
+  overtaking: boolean;
   height: number;
 }) {
   const h = height;
@@ -29,10 +34,13 @@ export const QueueRow = memo(function QueueRow({ position, ticket, agentName, mi
 
   return (
     <div
-      className={cn(QUEUE_GRID, 'h-full rounded-[2vh] border border-line bg-card', critical && 'animate-critical')}
+      className={cn(QUEUE_GRID, 'h-full rounded-[2vh] border border-line bg-card', overtaking ? 'animate-overtake' : critical && 'animate-critical')}
       style={{ borderLeft: `${px(0.06)}px solid ${accent}`, gap: px(0.12), paddingInline: px(0.14) }}
     >
-      <span className="font-extrabold tabular-nums text-muted" style={{ fontSize: px(0.34) }}>{position}</span>
+      <span className={cn('flex items-center font-extrabold tabular-nums transition-colors', overtaking ? 'text-primary' : 'text-muted')} style={{ fontSize: px(0.34), gap: px(0.03) }}>
+        {position}
+        {overtaking && <ChevronsUp className="animate-overtake-arrow shrink-0" style={{ width: px(0.24), height: px(0.24) }} aria-label="Ultrapassou na fila" />}
+      </span>
 
       <div className="min-w-0">
         <div className="truncate font-extrabold leading-tight" style={{ fontSize: px(0.27) }}>{ticket.lead.name}</div>
@@ -69,14 +77,18 @@ export const QueueRow = memo(function QueueRow({ position, ticket, agentName, mi
       </div>
 
       {waiting ? (
-        <div className="flex items-center justify-end" style={{ color: p.color, gap: px(0.08) }}>
-          <span className="whitespace-nowrap">
-            <span className="font-extrabold leading-none tabular-nums" style={{ fontSize: px(0.5) }}>{minutes}</span>
+        // A cor indica a prioridade (termômetro); o nome dela fica só para leitores de tela.
+        <div className="text-right leading-none tabular-nums" aria-label={`${minutes} minutos, prioridade ${p.label}${points == null ? '' : `, ${formatPoints(points)} pontos`}`}>
+          <div className="whitespace-nowrap" style={{ color: p.color }}>
+            <span className="font-extrabold" style={{ fontSize: px(0.46) }}>{minutes}</span>
             <span className="font-bold" style={{ fontSize: px(0.15), marginLeft: px(0.03) }}>min</span>
-          </span>
-          <span className="rounded-[1vh] text-center font-extrabold uppercase" style={{ background: `${p.color}26`, fontSize: px(0.12), padding: `${px(0.04)}px ${px(0.07)}px` }}>
-            {p.label}
-          </span>
+          </div>
+          {points != null && (
+            <div className="whitespace-nowrap text-fg" style={{ marginTop: px(0.05) }}>
+              <span className="font-extrabold" style={{ fontSize: px(0.28) }}>{formatPoints(points)}</span>
+              <span className="font-bold" style={{ fontSize: px(0.15), marginLeft: px(0.03) }}>pts</span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="text-right font-bold" style={{ color: accent, fontSize: px(0.16) }}>{STATUS_META[ticket.status].short}</div>

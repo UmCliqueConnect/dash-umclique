@@ -10,6 +10,7 @@ import { useSettings } from '@/stores/settingsStore';
 import { useUi } from '@/stores/uiStore';
 import { useServerNow } from '@/hooks/useServerNow';
 import { useWaitCalculator } from '@/hooks/useWait';
+import { useOvertakes } from '@/hooks/useOvertakes';
 import { useIdle } from '@/hooks/useIdle';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { FullscreenButton } from '@/components/layout/FullscreenButton';
@@ -19,8 +20,9 @@ import { BOARD_STATUSES, PLANS, planLabel, PRIORITY_META, STATUS_META } from '@/
 import { useQuery } from '@tanstack/react-query';
 import { fetchResponseTime } from '@/services/responseTimeService';
 import { priorityFor } from '@/utils/waitTime';
+import { compareQueue, queuePoints } from '@/utils/queuePriority';
 import { cn } from '@/utils/cn';
-import type { QueueFilters, Ticket } from '@/types';
+import type { QueueFilters } from '@/types';
 import { QUEUE_GRID, QueueRow } from './QueueRow';
 
 /** Painel da fila, pensado para leitura a distância (Full HD e 4K). */
@@ -51,26 +53,32 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
 
   const agentName = useMemo(() => Object.fromEntries(agents.map((a) => [a.id, a.name])), [agents]);
 
-  const queue = useMemo(() => {
-    const list = Object.values(tickets).filter(
+  const queue = useMemo(() => Object.values(tickets).filter(
       (t) =>
         t.status !== 'finalizado' &&
         (filters.status === 'all' || t.status === filters.status) &&
         (filters.agentId === 'all' || (t.agentId ?? 'none') === filters.agentId) &&
         (filters.channel === 'all' || t.channel === filters.channel) &&
         (filters.plan === 'all' || t.plan === filters.plan),
-    );
-    // Do mais antigo ao mais recente: primeiro quem aguarda resposta, pela primeira mensagem pendente.
-    const key = (t: Ticket) => t.waitingSince ?? `~${t.openedAt}`;
-    return list.sort((a, b) => key(a).localeCompare(key(b)));
-  }, [tickets, filters]);
+    ), [tickets, filters]);
 
-  const rowsWithWait = useMemo(() => queue.map((t) => ({ t, ...waitOf(t, now) })), [queue, waitOf, now]);
+  // Entra na fila quem completou o limite de "Atenção" (15 min por padrão). Ordem por pontos
+  // (espera × peso do plano) ou só pela espera, conforme Configurações.
+  const thresholds = useSettings((s) => s.thresholds);
+  const order = useSettings((s) => s.queueOrder);
+  const showPoints = useSettings((s) => s.showQueuePoints);
+  const rowsWithWait = useMemo(() => queue
+    .map((t) => {
+      const wait = waitOf(t, now);
+      return { t, ...wait, points: queuePoints(wait.minutes, t.plan) };
+    })
+    .filter((r) => !r.t.waitingSince || r.minutes >= thresholds.attention)
+    .sort((a, b) => compareQueue(a, b, order)), [queue, waitOf, now, thresholds.attention, order]);
+  const overtaking = useOvertakes(useMemo(() => rowsWithWait.map((r) => r.t.id), [rowsWithWait]));
   useCriticalAlerts(useMemo(() => rowsWithWait.filter((r) => r.t.waitingSince).map((r) => ({ key: `${r.t.id}:${r.t.waitingSince}`, priority: r.priority })), [rowsWithWait]));
 
   // Tempo médio de resposta da equipe hoje (GET /public-support/response-time), a cada 5 minutos.
   // A meta é o limite de "Atenção" das Configurações; a cor segue o termômetro.
-  const thresholds = useSettings((s) => s.thresholds);
   const responseTime = useQuery({
     queryKey: ['response-time', thresholds.attention],
     queryFn: () => fetchResponseTime(thresholds.attention),
@@ -148,13 +156,15 @@ export function QueueBoard({ kiosk = false }: { kiosk?: boolean }) {
         {visible.length ? (
           <AnimatePresence mode="popLayout" initial={false}>
             {visible.map((r, i) => (
-              <motion.div key={r.t.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3 }} style={{ height: rowHeight, flexShrink: 0 }}>
+              <motion.div key={r.t.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.3, layout: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }} style={{ height: rowHeight, flexShrink: 0, position: 'relative', zIndex: overtaking.has(r.t.id) ? 10 : 0 }}>
                 <QueueRow
                   position={current * perPage + i + 1}
                   ticket={r.t}
                   agentName={r.t.agentId ? agentName[r.t.agentId] ?? '—' : 'Sem atendente'}
                   minutes={r.minutes}
+                  points={showPoints ? r.points : null}
                   priority={r.priority}
+                  overtaking={overtaking.has(r.t.id)}
                   height={rowHeight}
                 />
               </motion.div>

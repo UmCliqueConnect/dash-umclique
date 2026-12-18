@@ -24,9 +24,9 @@
     {
       "conversation_id": "0b6f8f1e-3c2a-4d7e-9a11-5e2c7a1d0002",
       "mensagem_da_equipe": true,
-      "waiting_since": "2026-12-17T13:51:00Z",
+      "waiting_since": "2026-12-17T13:49:55Z",
       "replied_at": "2026-12-17T14:30:40Z",
-      "response_seconds": 2380,
+      "response_seconds": 2445,
       "replied_by": { "id": "a1f3c9d2-6e4b-4c8a-9b7d-2e5f1a3c0003", "name": "Camila Souza" }
     }
   ]

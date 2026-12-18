@@ -104,6 +104,8 @@ export interface DaySchedule {
 }
 
 export type BusinessHoursMode = 'pause' | 'count';
+/** Ordem da fila: pontos (espera × peso do plano) ou só o tempo de espera. */
+export type QueueOrder = 'points' | 'wait';
 
 export interface Thresholds {
   /** Em minutos. Abaixo de `attention` = Normal. */
